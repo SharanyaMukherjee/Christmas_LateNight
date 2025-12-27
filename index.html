@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LED Controller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      background: linear-gradient(135deg, #1d2671, #c33764);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    button {
+      height: 65px;
+      font-size: 18px;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(145deg, #ff7a18, #ffb347);
+      box-shadow: 0 8px 0 #c45a00, 0 15px 20px rgba(0,0,0,0.3);
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: translateY(6px);
+      box-shadow: 0 3px 0 #c45a00, 0 8px 10px rgba(0,0,0,0.3);
+    }
+
+    button.active {
+      background: linear-gradient(145deg, #00c853, #64dd17);
+      box-shadow: 0 8px 0 #1b5e20, 0 15px 20px rgba(0,0,0,0.3);
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>💡 LED Controller</h2>
+
+    <div class="buttons">
+      <button onclick="setStatus(1, this)">ON</button>
+      <button onclick="setStatus(0, this)">OFF</button>
+      <button onclick="setStatus(2, this)">R</button>
+      <button onclick="setStatus(3, this)">😊 Smile</button>
+      <button class="full" onclick="setStatus(4, this)">A</button>
+    </div>
+
+    <div class="status" id="statusText">Status: Waiting...</div>
+  </div>
+
+  <script>
+    const firebaseURL =
+      "https://latenight-ef958-default-rtdb.asia-southeast1.firebasedatabase.app/led/status.json";
+
+    function setStatus(value, button) {
+      fetch(firebaseURL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(value)
+      })
+      .then(() => {
+        document.querySelectorAll("button").forEach(btn =>
+          btn.classList.remove("active")
+        );
+        button.classList.add("active");
+        document.getElementById("statusText").innerText =
+          "Status set to: " + value;
+      })
+      .catch(err => console.error(err));
+    }
+  </script>
+
+</body>
+</html>
